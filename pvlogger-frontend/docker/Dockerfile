@@ -13,7 +13,7 @@ RUN npm run build:ci
 # Stage 2: fat JAR, with the SPA placed into the Ktor static resources
 # Native on the build host: the fat JAR is platform-independent (multi-arch
 # releases, ADR-0027); only the runtime stage is per platform.
-FROM --platform=$BUILDPLATFORM gradle:9-jdk25-alpine@sha256:0ae8e5ac9d253704444bb8acb7f905928d09b2e5ac5e05c42737f74e261f6623 AS build
+FROM --platform=$BUILDPLATFORM gradle:9-jdk25-alpine@sha256:4f522306f668f6d7ecf9b10dfe3563fbb811bc189d69e4b86cec0c3d318bb221 AS build
 
 ENV GRADLE_USER_HOME="/workspace/gradle_home"
 COPY . /workspace
@@ -28,7 +28,7 @@ WORKDIR /workspace
 RUN --mount=type=cache,target=/workspace/gradle_home/caches,sharing=locked \
     gradle :pvlogger-frontend:buildFatJar
 
-FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:2e8ee3e5f7ee514713aaae37ccaa7902a1c24c0532dcc8712312d8a002214828
+FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:25d8fbdec171e24e474065a7a42f3e0980559f0ac57f54f5c682d42f3cfa3450
 
 LABEL author="Bruno Ziswiler"
 LABEL description="Frontend for PV Logger"
