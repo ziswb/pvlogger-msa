@@ -85,6 +85,44 @@ The test and dev Postgres versions should match production's major version.
    be checked in production (real Modbus device, FusionSolar API, K8s deploy), and the rollout and rollback notes
    (the chart version to tag and pin in the infrastructure repo).
 
+## Renovate PRs and the Dependency Dashboard (standing)
+
+The owner's side of ADR-0028. Renovate runs Monday 00:00–05:59 UTC (`schedule` in
+`renovate.json5`), opens at most one PR per group and never merges.
+
+**The Dashboard** (the issue *Dependency Dashboard*) has these sections:
+
+| Section | Means | What to do |
+|---|---|---|
+| Awaiting Schedule | Renovate saw the update between two Mondays; the PR comes next Monday. | Nothing. Tick the box to get the PR now. |
+| Pending Approval | A major, the Go toolchain beyond a patch, or Gradle itself. | Decide first (the major/toolchain table under *Ground rules*), then tick the box: the PR follows on Renovate's next run. Leave it unticked to stay on the old version. |
+| Open | A PR exists and waits for the owner. "Open" means not merged, nothing more. | Review and merge it (below), or close it to skip that version. |
+| Rate-Limited, Errored | Renovate's own limits, or a failed lookup. | Tick to retry; a lookup that keeps failing is a config issue. |
+| Detected Dependencies | Every pin it found; `→ [Updates: …]` lists newer versions, also those it holds back on purpose (the Postgres client's major, TypeScript beyond Angular's range: see the comments in `renovate.json5`). | Nothing. |
+
+**An open Renovate PR:**
+
+1. Wait for CI on the PR (the `ci-ok` check). Red: fix it on the PR branch or close the PR.
+2. For a group that changes runtime behaviour (JVM libraries, Go modules, Frontend) the before/after
+   capture from *Procedure* step 6; base images and chart images need CI only.
+3. *Squash and merge* (the only method allowed), title kept (it ends in `(#N)`).
+
+**Dependabot PRs** (the GitHub Actions pins, `.github/dependabot.yml`): CI green → squash and merge. They
+change no image and need no release.
+
+**A merge ships nothing.** Production runs only what a chart release pins (ADR-0024, ADR-0027). After the
+week's PRs are merged:
+
+1. One bump commit for all of them, as in *Procedure* step 7: a patch `LABEL version` for every image
+   whose Dockerfile, dependencies or base image changed (CI-only changes need none), the same tags in
+   `deploy/helm/pvlogger/values.yaml`, `version` in `Chart.yaml` (a chart patch unless a values key changed).
+   `scripts/check-chart-tags.sh` and the GHCR check (tags must be free) before the commit.
+2. Push, wait for CI on `main`, then tag the bump commit and push the tag:
+   `git tag chart/vX.Y.Z <sha> && git push origin chart/vX.Y.Z`. `release.yml` builds and publishes the
+   changed images (amd64 + arm64) and the chart to GHCR.
+3. The installation moves its chart pin (a site with Renovate on its deployment repo gets a PR for it) and
+   deploys; watch the first CronJob runs.
+
 ## Check scripts (`scripts/upgrade-check/`)
 
 | Script | What it does |
