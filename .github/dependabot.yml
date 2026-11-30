@@ -1,7 +1,7 @@
 # Weekly update PRs for the GitHub Actions pins (commit SHA + tag comment), all
 # in one grouped PR (backlog 60). Gradle, Go, npm, the base images and the
 # chart's third-party images come from Renovate (renovate.json5, ADR-0028),
-# grouped per ecosystem as docs/UPGRADING.md asks.
+# grouped per ecosystem (docs/continuous-update-workflow.md).
 version: 2
 updates:
   - package-ecosystem: github-actions

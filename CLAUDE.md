@@ -9,7 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 [docs/SECURITY-FINDINGS.md](docs/SECURITY-FINDINGS.md) (open security findings — note this
 system has no authentication except the KPI export endpoint's bearer token (ADR-0021);
 everywhere else network isolation is the only boundary, ADR-0020),
-[docs/UPGRADING.md](docs/UPGRADING.md) (standing procedure for dependency/tooling upgrades).
+[docs/continuous-update-workflow.md](docs/continuous-update-workflow.md) (Renovate, PRs, releasing: who does what),
+[docs/UPGRADING.md](docs/UPGRADING.md) (technical checklist for dependency/tooling upgrades).
 The Helm chart lives here (`deploy/helm/pvlogger/`, ADR-0024): it pins the image tags and is
 released as git tag `chart/vX.Y.Z`. The sibling `infrastructure` repo holds only the site values
 and the install (see `infrastructure/docs/LANDSCAPE.md`).

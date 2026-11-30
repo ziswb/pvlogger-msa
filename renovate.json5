@@ -1,11 +1,11 @@
 // Renovate for this repository (ADR-0028). It opens PRs and never merges; the
 // owner reviews, merges and releases (chart tag, ADR-0024/0027). Weekly, and
-// grouped the way docs/UPGRADING.md groups updates: one PR per ecosystem for
+// grouped as docs/continuous-update-workflow.md describes: one PR per ecosystem for
 // patch and minor, each major on its own and only after the owner ticks it on
 // the Dependency Dashboard, toolchain changes (Go, Gradle) likewise.
 //
 // Dependabot keeps the GitHub Actions pins (.github/dependabot.yml); the CI
-// tool versions and the test/dev Postgres follow docs/UPGRADING.md by hand.
+// tool versions and the test/dev Postgres are updated by hand (docs/UPGRADING.md).
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: ['config:recommended'],
@@ -34,7 +34,7 @@
   ignoreUnstable: true,
 
   packageRules: [
-    // --- groups: patch and minor per ecosystem (docs/UPGRADING.md) -------------
+    // --- groups: patch and minor per ecosystem (docs/continuous-update-workflow.md) ---
     {
       matchManagers: ['gradle'],
       matchUpdateTypes: ['minor', 'patch'],
@@ -103,7 +103,7 @@
       dependencyDashboardApproval: true,
     },
     {
-      // Toolchain changes need the owner's approval first (docs/UPGRADING.md):
+      // Toolchain changes need the owner's approval first (docs/continuous-update-workflow.md):
       // the Go version (go directive, toolchain line, the golang image) beyond
       // a patch, and Gradle itself.
       matchDepNames: ['go', 'golang'],

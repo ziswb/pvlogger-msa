@@ -1,24 +1,16 @@
-# Upgrading dependencies and tooling
+# Upgrading dependencies and tooling: the technical checklist
 
-This is the standing procedure for "update everything" requests, so it doesn't need to be agreed on each time.
-It covers libraries, major versions and tooling (JDK, Go, Gradle, Node/Angular, base images).
+Where versions live, how to check an upgrade and what went wrong before. The
+workflow around it (Renovate, the Dashboard, PR states, releasing, who does
+what) is [continuous-update-workflow.md](continuous-update-workflow.md). Use
+this file for a major or toolchain change on a Renovate PR, for the pins
+Renovate does not cover, and for an "update everything" request.
 
-## Ground rules
+## Rules
 
-- **Renovate proposes most updates** (ADR-0028, `renovate.json5`): weekly, one PR per ecosystem for
-  patch and minor (JVM libraries, Go modules, frontend npm, base images, chart images), majors and toolchain
-  changes held on its Dependency Dashboard until the owner ticks them there. That replaces the inventory and
-  the approval table below for what it covers; the checks (CI, the before/after capture for a runtime
-  change) still apply before a merge. What it does not cover stays manual: the CI tool versions and
-  checksums, the JDK language level, the test/dev Postgres. Dependabot keeps the GitHub Actions pins.
 - Work on a branch. Nothing is pushed, merged or deployed without the owner's go-ahead.
-  Rollout: the owner tags the chart (`chart/vX.Y.Z`, ADR-0024) and the sibling `infrastructure` repo bumps its
-  pinned chart version; the owner watches the first CronJob runs. Optional, by hand: once the release workflow
-  has published the images, `scripts/scan-published-images.py` checks their contents with the private blocklist,
-  which the git hooks never see (security finding 65).
-- **Major versions and toolchain changes need approval first.** Before any work, present a table with
-  one row per major/toolchain bump: from → to, pros, cons/breaking changes, risk (low/med/high),
-  and the effort expected. The owner picks which ones go ahead. Patch and minor bumps don't need approval.
+- **Majors and toolchain changes need approval first** (the table in the workflow document, section 4).
+  Patch and minor bumps don't.
 - One concern per commit: patch/minor bumps grouped per ecosystem, each major on its own.
   This keeps `git bisect` and reverting cheap.
 - Versions for the JVM services live only in `gradle/libs.versions.toml` (see CLAUDE.md).
@@ -78,50 +70,12 @@ The test and dev Postgres versions should match production's major version.
    `Chart.yaml` (ADR-0024; the chart's bump is the highest among its changes, see the chart README). CI
    (`chart.yml` via `ci.yml`, `scripts/check-chart-tags.sh`) fails when a Dockerfile and its chart tag disagree. A dependency or base-image change counts, even without code changes. Otherwise
    the release workflow skips the image (the version is already on GHCR, ADR-0027) and production keeps the old
-   build. Released versions are never overwritten, so the old tag stays the rollback target. Patch for dependency/base-only changes,
+   build (the release itself: continuous-update-workflow.md, section 5). Released versions are never overwritten, so the old tag stays the rollback target. Patch for dependency/base-only changes,
    minor for a runtime or framework major (JDK, Angular). Before committing, check the tags are free:
    `docker manifest inspect ghcr.io/ziswb/<module>:<version>` → `manifest unknown`.
 8. **Report**: what changed (from → to), what was skipped and why, how each item was tested, what can only
    be checked in production (real Modbus device, FusionSolar API, K8s deploy), and the rollout and rollback notes
    (the chart version to tag and pin in the infrastructure repo).
-
-## Renovate PRs and the Dependency Dashboard (standing)
-
-The owner's side of ADR-0028. Renovate runs Monday 00:00–05:59 UTC (`schedule` in
-`renovate.json5`), opens at most one PR per group and never merges.
-
-**The Dashboard** (the issue *Dependency Dashboard*) has these sections:
-
-| Section | Means | What to do |
-|---|---|---|
-| Awaiting Schedule | Renovate saw the update between two Mondays; the PR comes next Monday. | Nothing. Tick the box to get the PR now. |
-| Pending Approval | A major, the Go toolchain beyond a patch, or Gradle itself. | Decide first (the major/toolchain table under *Ground rules*), then tick the box: the PR follows on Renovate's next run. Leave it unticked to stay on the old version. |
-| Open | A PR exists and waits for the owner. "Open" means not merged, nothing more. | Review and merge it (below), or close it to skip that version. |
-| Rate-Limited, Errored | Renovate's own limits, or a failed lookup. | Tick to retry; a lookup that keeps failing is a config issue. |
-| Detected Dependencies | Every pin it found; `→ [Updates: …]` lists newer versions, also those it holds back on purpose (the Postgres client's major, TypeScript beyond Angular's range: see the comments in `renovate.json5`). | Nothing. |
-
-**An open Renovate PR:**
-
-1. Wait for CI on the PR (the `ci-ok` check). Red: fix it on the PR branch or close the PR.
-2. For a group that changes runtime behaviour (JVM libraries, Go modules, Frontend) the before/after
-   capture from *Procedure* step 6; base images and chart images need CI only.
-3. *Squash and merge* (the only method allowed), title kept (it ends in `(#N)`).
-
-**Dependabot PRs** (the GitHub Actions pins, `.github/dependabot.yml`): CI green → squash and merge. They
-change no image and need no release.
-
-**A merge ships nothing.** Production runs only what a chart release pins (ADR-0024, ADR-0027). After the
-week's PRs are merged:
-
-1. One bump commit for all of them, as in *Procedure* step 7: a patch `LABEL version` for every image
-   whose Dockerfile, dependencies or base image changed (CI-only changes need none), the same tags in
-   `deploy/helm/pvlogger/values.yaml`, `version` in `Chart.yaml` (a chart patch unless a values key changed).
-   `scripts/check-chart-tags.sh` and the GHCR check (tags must be free) before the commit.
-2. Push, wait for CI on `main`, then tag the bump commit and push the tag:
-   `git tag chart/vX.Y.Z <sha> && git push origin chart/vX.Y.Z`. `release.yml` builds and publishes the
-   changed images (amd64 + arm64) and the chart to GHCR.
-3. The installation moves its chart pin (a site with Renovate on its deployment repo gets a PR for it) and
-   deploys; watch the first CronJob runs.
 
 ## Check scripts (`scripts/upgrade-check/`)
 
