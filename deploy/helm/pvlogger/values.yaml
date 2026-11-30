@@ -66,7 +66,7 @@ frontend:
   enabled: true
   image:
     repository: "pvlogger-frontend"
-    tag: "3.15.1"
+    tag: "3.15.2"
   replicas: 1
   port: 8085
   resources:
@@ -81,7 +81,7 @@ dataAccessor:
   enabled: true
   image:
     repository: "pvlogger-modbus-data-accessor"
-    tag: "3.16.1"
+    tag: "3.16.2"
   replicas: 1
   port: 8083
   # CPU limit far above the request on purpose: its load is bursty. With a
@@ -103,7 +103,7 @@ masterdataServer:
   enabled: true
   image:
     repository: "pvlogger-masterdata-server"
-    tag: "3.7.1"
+    tag: "3.7.2"
   replicas: 1
   port: 8081
   masterdataPath: "/opt/pvlogger/masterdata/"
@@ -120,7 +120,7 @@ fusionsolarAuth:
   enabled: false
   image:
     repository: "pvlogger-fusionsolar-auth"
-    tag: "3.4.4"
+    tag: "3.4.5"
   schedule: "*/20 * * * *"
   # Site values: the FusionSolar API account and its regional host.
   username: ""
@@ -140,7 +140,7 @@ fusionsolar:
   enabled: false
   image:
     repository: "pvlogger-fusionsolar"
-    tag: "3.6.1"
+    tag: "3.6.2"
   # Site values: the FusionSolar API account, plant and devices.
   username: ""
   stationCode: ""
@@ -193,7 +193,7 @@ pvDeviceDataCollector:
   enabled: true
   image:
     repository: "pv-device-data-collector"
-    tag: "3.7.9"
+    tag: "3.7.10"
   logLevel: "debug"
   resources:
     limits:
@@ -225,7 +225,7 @@ pvFastDataCollector:
   enabled: true
   image:
     repository: "pv-fast-data-collector"
-    tag: "0.13.9"
+    tag: "0.13.10"
   schedule: "0-1,5-59 * * * *"
   logLevel: "debug"
   resources:
@@ -241,7 +241,7 @@ pvFullDataCollector:
   enabled: true
   image:
     repository: "pv-full-data-collector"
-    tag: "0.8.10"
+    tag: "0.8.11"
   schedule: "2 1-23 * * *"
   logLevel: "debug"
   resources:
@@ -258,7 +258,7 @@ kpiExporter:
   uid: 1000
   image:
     repository: "pvlogger-kpi-exporter"
-    tag: "3.6.0"
+    tag: "3.6.1"
   restPath: "/v1/read-latest-kpi"
   # Name prefix of the export file the receiver gets (ADR-0021).
   filePrefix: "pv_export"
@@ -316,7 +316,7 @@ modbusMockServer:
   enabled: false
   image:
     repository: "pvlogger-modbus-mock"
-    tag: "1.0.5"
+    tag: "1.0.6"
   replicas: 1
   # Service port, the Modbus default; the container listens unprivileged on
   # containerPort.

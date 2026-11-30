@@ -17,7 +17,7 @@ FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c86
 
 LABEL author="Bruno Ziswiler"
 LABEL description="PV Logger Fusion Solar"
-LABEL version="3.6.1"
+LABEL version="3.6.2"
 
 COPY --from=golang /fusionsolar /fusionsolar
 

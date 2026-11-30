@@ -18,7 +18,7 @@ FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:25d8fbdec171e24e474065a7a42f3e0
 
 LABEL author="Bruno Ziswiler"
 LABEL description="Backend Image for PV Logger"
-LABEL version="3.7.1"
+LABEL version="3.7.2"
 
 RUN mkdir -p "/opt/pvlogger/"
 COPY --from=build "/workspace/pvlogger-masterdata-server/build/libs/pvlogger-masterdata-server-all.jar" "/opt/pvlogger/masterdata-server.jar"

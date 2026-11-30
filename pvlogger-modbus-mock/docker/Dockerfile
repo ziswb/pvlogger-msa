@@ -17,7 +17,7 @@ FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c86
 
 LABEL author="Bruno Ziswiler"
 LABEL description="PVLogger Modbus mock - the synthetic plant over Modbus TCP and its history backfill, for local development"
-LABEL version="1.0.5"
+LABEL version="1.0.6"
 
 COPY --from=golang /mock-server /mock-server
 # The history backfill runs from the same image: command /backfill.
