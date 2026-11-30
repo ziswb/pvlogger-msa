@@ -1,6 +1,6 @@
 # Multi-arch (backlog 56): the build stage runs natively and cross-compiles
 # for the target platform.
-FROM --platform=$BUILDPLATFORM golang:1.27.4@sha256:5e8afd493a7124a8586e134d9b532731161d4b9becf9dee5a5956b107426f93d AS golang
+FROM --platform=$BUILDPLATFORM golang:1.27.4@sha256:5f1b98fa02fe396ebce2a0227a0e08309e11792915b9dd2e1f71053d7e7e6666 AS golang
 ARG TARGETARCH
 
 COPY . /
@@ -13,7 +13,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 # nonroot: uid 65532 also outside the chart (plain docker run); the chart
 # sets its own uid. Base images pinned by digest (docs/UPGRADING.md).
-FROM gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 LABEL author="Bruno Ziswiler"
 LABEL description="PVLogger Modbus mock - the synthetic plant over Modbus TCP and its history backfill, for local development"
