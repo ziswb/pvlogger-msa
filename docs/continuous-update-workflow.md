@@ -24,7 +24,7 @@ nothing in production until a chart release arrives there as a Renovate PR.
 | | infrastructure | pvlogger-msa (this repo) | homelab-platform |
 |---|---|---|---|
 | Hosted on | Forgejo on the central host (private) | GitHub (public) | GitHub (public) |
-| Renovate | self-hosted on the central host, hourly | Mend app, Mondays 00–06 UTC | Mend app, no schedule |
+| Renovate | self-hosted on the central host, hourly | Mend app, Saturdays 00–06 Zurich time | Mend app, no schedule |
 | Dependabot | — | GitHub Actions pins | Actions, CI tools, test images |
 | Who merges | the deployer (auto tier) or the operator | the operator | the operator |
 | A merge on `main` … | is deployed (auto, approve) or deployed by the operator (manual) | changes nothing in production | changes nothing in production |
@@ -39,15 +39,15 @@ the previous chart is always a working rollback target.
 
 Automatic steps are marked **[auto]**, the operator's **[you]**.
 
-1. **[auto] Renovate** (`renovate.json5`) runs Mondays 00–06 UTC and opens
-   at most one PR per group, for patch and minor: *JVM libraries*, *Go
+1. **[auto] Renovate** (`renovate.json5`) runs Saturdays 00–06 Zurich
+   time and opens at most one PR per group, for patch and minor: *JVM libraries*, *Go
    modules*, *Frontend (npm)*, *Base images* (every `FROM`, tag and digest),
    *Chart images* (the third-party images in `values.yaml`). One PR per
    ecosystem keeps `git bisect` and reverts cheap. Majors, the Go toolchain
    beyond a patch and Gradle itself wait on the Dashboard (section 3).
-   Security fixes (title ends in `[SECURITY]`) do not wait for Monday.
+   Security fixes (title ends in `[SECURITY]`) do not wait for Saturday.
 2. **[auto] Dependabot** (`.github/dependabot.yml`) opens one weekly PR for
-   the GitHub Actions pins.
+   the GitHub Actions pins, Saturdays.
 3. **[auto] CI** runs on every PR and ends in the check `ci-ok`.
 4. **[you] Review and merge** (section 4).
 5. **[you] Release**: one bump commit and a tag (section 5).
@@ -65,7 +65,7 @@ The issue *Dependency Dashboard*, rewritten by Renovate on every run.
 | Section | Means | What to do |
 |---|---|---|
 | Pending Approval | A major, the Go toolchain beyond a patch, or Gradle: no PR until approved. | Decide first (section 4, *Majors*), then tick the box: the PR follows on the next run. Unticked = stay on the old version. |
-| Awaiting Schedule | Seen between two Mondays. | Nothing; it comes next Monday. Tick to get the PR now. |
+| Awaiting Schedule | Seen between two Saturdays. | Nothing; it comes next Saturday. Tick to get the PR now. |
 | Open | A PR exists. "Open" means only *not merged yet*. | Section 4. |
 | Rate-Limited, Errored | Renovate's own limits, or a failed lookup. | Tick to retry; a lookup that keeps failing is a config issue. |
 | Detected Dependencies | Every pin it found; `→ [Updates: …]` also lists versions held back on purpose (the Postgres client's major, TypeScript beyond Angular's range: comments in `renovate.json5`). | Nothing. |
@@ -144,8 +144,8 @@ Tilt settings. The CNPG/PostgreSQL server itself belongs to infrastructure.
 
 ## 8. Routine
 
-- **Monday, after Renovate's run:** merge the green PRs (section 4), decide
-  on *Pending Approval*.
+- **Weekend, after Saturday's Renovate run:** merge the green PRs
+  (section 4), decide on *Pending Approval*.
 - **When something that ships was merged:** release (section 5), then merge
   the chart PR in infrastructure.
 

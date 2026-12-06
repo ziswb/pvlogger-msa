@@ -21,7 +21,8 @@ release the owner tags (ADR-0024, ADR-0027).
 ## Decision
 
 - **Renovate's GitHub app proposes the updates** (`renovate.json5`), weekly
-  (Monday early morning, UTC), and never merges.
+  (Monday early morning, UTC; Saturday early morning, Zurich time, since
+  2026-12-06: the owner works on updates at weekends), and never merges.
 - **Grouped as `docs/UPGRADING.md` groups them:** one PR per ecosystem for
   patch and minor: *JVM libraries* (`gradle/libs.versions.toml`), *Go modules*
   (every `go.mod`, with `go mod tidy`), *Frontend (npm)*, *Base images* (every
