@@ -1,7 +1,7 @@
 # Stage 1: Angular SPA, native on the build host like the JAR stage. Layered
 # so unchanged web sources are a full cache hit: the npm ci layer only
 # invalidates on lockfile changes, test+build only on changes under src/web/.
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS web
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS web
 
 WORKDIR /app
 COPY pvlogger-frontend/src/web/package.json pvlogger-frontend/src/web/package-lock.json ./
@@ -13,7 +13,7 @@ RUN npm run build:ci
 # Stage 2: fat JAR, with the SPA placed into the Ktor static resources
 # Native on the build host: the fat JAR is platform-independent (multi-arch
 # releases, ADR-0027); only the runtime stage is per platform.
-FROM --platform=$BUILDPLATFORM gradle:9-jdk25-alpine@sha256:4f522306f668f6d7ecf9b10dfe3563fbb811bc189d69e4b86cec0c3d318bb221 AS build
+FROM --platform=$BUILDPLATFORM gradle:9-jdk25-alpine@sha256:a66ab79d82855eafb795c3d696f05b9361e7bf2c676ac3fa143aca90ad364ab7 AS build
 
 ENV GRADLE_USER_HOME="/workspace/gradle_home"
 COPY . /workspace
@@ -28,7 +28,7 @@ WORKDIR /workspace
 RUN --mount=type=cache,target=/workspace/gradle_home/caches,sharing=locked \
     gradle :pvlogger-frontend:buildFatJar
 
-FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:25d8fbdec171e24e474065a7a42f3e0980559f0ac57f54f5c682d42f3cfa3450
+FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:df06175c274696ba2a0a61d82532a310dcde7b0d43c361467460f281e941cc86
 
 LABEL author="Bruno Ziswiler"
 LABEL description="Frontend for PV Logger"
