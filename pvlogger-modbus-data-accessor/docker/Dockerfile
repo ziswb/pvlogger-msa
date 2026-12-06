@@ -1,6 +1,6 @@
 # Native on the build host: the fat JAR is platform-independent (multi-arch
 # releases, ADR-0027); only the runtime stage is per platform.
-FROM --platform=$BUILDPLATFORM gradle:9-jdk25-alpine@sha256:4f522306f668f6d7ecf9b10dfe3563fbb811bc189d69e4b86cec0c3d318bb221 AS build
+FROM --platform=$BUILDPLATFORM gradle:9-jdk25-alpine@sha256:a66ab79d82855eafb795c3d696f05b9361e7bf2c676ac3fa143aca90ad364ab7 AS build
 
 ENV GRADLE_USER_HOME="/workspace/gradle_home"
 COPY . /workspace
@@ -14,7 +14,7 @@ WORKDIR /workspace
 RUN --mount=type=cache,target=/workspace/gradle_home/caches,sharing=locked \
     gradle :pvlogger-modbus-data-accessor:clean :pvlogger-modbus-data-accessor:buildFatJar
 
-FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:25d8fbdec171e24e474065a7a42f3e0980559f0ac57f54f5c682d42f3cfa3450
+FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:df06175c274696ba2a0a61d82532a310dcde7b0d43c361467460f281e941cc86
 
 LABEL author="Bruno Ziswiler"
 LABEL description="PV Logger Data Accessor"
