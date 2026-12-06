@@ -20,7 +20,7 @@ abstract class BaseApplicationTest : KoinTest {
     @Suppress("unused")
     val koinTestExtension = KoinTestExtension.create { modules(appModule) }
 
-    fun <R> withApp(applicationTestBuilder: suspend ApplicationTestBuilder.() -> R) =
+    fun withApp(applicationTestBuilder: suspend ApplicationTestBuilder.() -> Unit) =
         testApplication {
             truncateAllTables()
             application {

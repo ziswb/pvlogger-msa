@@ -23,9 +23,9 @@ abstract class TestBase : KoinTest {
     val koinTestExtension = KoinTestExtension.create { modules(appModule) }
 
     /** Runs a test application; [overrides] adds or overrides configuration keys. */
-    fun <R> withApp(
+    fun withApp(
         overrides: Map<String, String> = emptyMap(),
-        applicationTestBuilder: suspend ApplicationTestBuilder.() -> R,
+        applicationTestBuilder: suspend ApplicationTestBuilder.() -> Unit,
     ) =
         testApplication {
             truncateAllTables()
