@@ -83,7 +83,12 @@ jobs:
       - name: Image tags match the Dockerfiles
         run: scripts/check-chart-tags.sh
       # A chart change since the last chart/v* tag needs a higher Chart.yaml version
-      # (ADR-0024). Before the first tag there is nothing to compare with.
+      # (ADR-0024), but only in the release's bump commit: merges such as Renovate's
+      # Chart images PRs wait for it (docs/continuous-update-workflow.md, section 5),
+      # so an unchanged version is a reminder, not a failure. release.yml refuses a
+      # tag that is not Chart.yaml's version, and a tag cannot be pushed twice.
+      # A version below the last tag is always a mistake. Before the first tag
+      # there is nothing to compare with.
       - name: Chart version bumped
         run: |
           last=$(git tag --list 'chart/v*' --sort=-v:refname | head -n 1)
@@ -98,8 +103,12 @@ jobs:
           tagged=${last#chart/v}
           current=$(sed -n 's/^version: *//p' "$CHART/Chart.yaml")
           highest=$(printf '%s\n%s\n' "$tagged" "$current" | sort -V | tail -n 1)
-          if [ "$current" = "$tagged" ] || [ "$highest" != "$current" ]; then
-            echo "::error file=$CHART/Chart.yaml::the chart changed since $last but its version is $current; bump it above $tagged"
+          if [ "$highest" != "$current" ]; then
+            echo "::error file=$CHART/Chart.yaml::Chart.yaml says $current, below the last tag $last"
             exit 1
+          fi
+          if [ "$current" = "$tagged" ]; then
+            echo "::warning file=$CHART/Chart.yaml::the chart changed since $last: the next release must raise the version above $tagged"
+            exit 0
           fi
           echo "Chart $current > $last."

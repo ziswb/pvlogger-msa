@@ -79,7 +79,9 @@ group in the title, Renovate's release notes in the body.
   changes runtime behaviour (JVM libraries, Go modules, Frontend) also the
   before/after capture (UPGRADING.md, *Procedure* step 6); base and chart
   images need CI only. Then *Squash and merge* (the only method allowed),
-  title kept.
+  title kept. A Chart images PR leaves `Chart.yaml`'s version alone: CI
+  warns that the next release must raise it, and the release's bump commit
+  does (section 5).
 - **Red CI:** fix it on the PR branch, or close the PR.
 - **Dependabot (Actions):** `ci-ok` green, *Squash and merge*. Changes no
   image, needs no release.
