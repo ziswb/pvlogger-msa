@@ -17,7 +17,7 @@ FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c86
 
 LABEL author="Bruno Ziswiler"
 LABEL description="PV Device Data Collector written in Go"
-LABEL version="3.7.10"
+LABEL version="3.7.11"
 
 COPY --from=golang /device-data-collector /device-data-collector
 

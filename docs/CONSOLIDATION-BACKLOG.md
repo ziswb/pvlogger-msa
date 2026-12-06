@@ -12,9 +12,9 @@ Legend: 🔴 likely defect · 🟡 inconsistency worth consolidating · ⚪ cosm
 
 ## Next up
 
-**Status 2026-11-27.** Production runs chart 5.1.1 (Helm revision 102, 2026-11-19): fusionsolar 3.6.1 with the
-`dev5minkpi` fix (item 66 closed); item 65 closed the same week. `main` is at chart 5.1.2, untagged: Renovate's
-marker comments on the chart's third-party images (ADR-0028), no rendered change. Renovate runs since 2026-11-26.
+**Status 2026-12-07.** Production runs chart 5.1.2 (pinned in infrastructure 2026-11-30). `main` is at chart
+5.1.3, to be tagged: every image a patch for Renovate's merges #9–#13 (base images, npm, Go modules, JVM libraries
+with Kotlin 2.5, the pg_dump client postgres 18.7). Renovate runs since 2026-11-26, Saturdays since 2026-12-06.
 
 In order:
 
