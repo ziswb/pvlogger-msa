@@ -1,4 +1,4 @@
-package services
+package kpirun
 
 import (
 	"pv-logger/logging"

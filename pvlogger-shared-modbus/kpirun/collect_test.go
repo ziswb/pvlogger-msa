@@ -1,4 +1,4 @@
-package services
+package kpirun
 
 import (
 	"encoding/hex"
