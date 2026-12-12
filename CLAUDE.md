@@ -104,13 +104,13 @@ For quick service work without Kubernetes, a local database runs via Docker Comp
 - `pvlogger-shared-model`, `pvlogger-shared-rest`, `pvlogger-shared-database`, `pvlogger-shared-ktor` — Shared Kotlin libraries (Modbus domain model; REST path constants + KPI DTO; Hikari/Flyway bootstrap; Ktor service bootstrap: CallLogging/CallId, Prometheus `/metrics`, StatusPages, shared `PvHttpClient`, `closeOnShutdown` — ADR-0018)
 
 **Go Services (CronJob-based):**
-- `pv-fast-data-collector` — Per-minute Modbus polling of the hard-coded KPI register set; KPIs are derived by the shared `aggregate(jobId)` path (ADR-0016)
+- `pv-fast-data-collector` — Per-minute Modbus polling of the hard-coded KPI register set (the shared `kpirun` reading, which full also runs at the end of its sweep, backlog 68); KPIs are derived by the shared `aggregate(jobId)` path (ADR-0016)
 - `pv-full-data-collector` — Masterdata-driven extended register sweep, same shared KPI aggregation (hourly, see CONTEXT.md)
 - `pv-device-data-collector` — Nightly static/config register + device identifier collection
 - `pvlogger-fusionsolar` — FusionSolar API data integration (writes its own `fsdata` DB directly)
 - `pvlogger-fusionsolar-auth` — Refreshes the FusionSolar token into a K8s secret
 - `pvlogger-kpi-exporter` — Exports the latest KPIs as `<keyPrefix>_*` JSON (the receiver's key prefix, `KPI_KEY_PREFIX`): `serve` mode (token-protected endpoint) feeds the `relay` on the receiver's server. The file-writing `export` mode is still in the code and is still the default `KPI_EXPORTER_MODE`, but nothing deploys it: its CronJob has been removed (ADR-0021, backlog 44)
-- `pv-logger`, `pvlogger-shared-modbus` — Shared Go libraries (logging/env config; Modbus TCP client, KPI math + single KPI aggregation path, hard-coded KPI register set, REST clients, collector jobs, Pushgateway metrics)
+- `pv-logger`, `pvlogger-shared-modbus` — Shared Go libraries (logging/env config; Modbus TCP client, KPI math + single KPI aggregation path, hard-coded KPI register set and its reading (`kpirun`), REST clients, collector jobs, Pushgateway metrics)
 
 **Tools (not deployed):** `pvlogger-battery-simulator` (local CLI, see its README), `pvlogger-database` (local compose DB + migration history), `pvlogger-modbus-mock` (local development only, ADR-0025: the deterministic synthetic plant served over Modbus TCP in place of the SmartDongle, port 8502, Service port 502, plus the history backfill Job; the chart's `modbusMockServer` is off by default).
 

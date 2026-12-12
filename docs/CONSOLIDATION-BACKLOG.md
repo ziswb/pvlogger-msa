@@ -231,6 +231,30 @@ next release; it changes nothing for them.
     `fs_station_extended_data` has no leading index either. The jobs only upsert that table and never change its
     key.
 
+68. 🔴 **Full's hourly KPI row carries fast's energies under its own timestamp** (added 2026-12-13, reported by the
+    KPI export's receiver)
+
+    The aggregator takes today's energies from the newest raw KPI row (ADR-0014), and only fast stores one: the
+    sweep does not read the meter's energy counters (37119/37121). Full's KPI row, stamped at the end of its sweep
+    (hh:02:28 in production), therefore carries the energies of fast's hh:01:03 reading. A consumer that derives
+    power as Δ energy / Δ `lastUpdateTime` (the export's receiver does) sees a dip and a spike once an hour whenever
+    it polls between hh:02:28 and hh:05:03. It violates ADR-0016's per-run invariant, which `todayKpis` never
+    enforced for energies.
+
+    **Fix on the branch:** fast's KPI reading (dongle block, energy counters, raw KPI row, aggregation) moved
+    unchanged to `pvlogger-shared-modbus/kpirun`; full runs it at the end of its sweep under the sweep's jobId.
+    The aggregator reads the dongle block as the run's newest response, so full's KPI row comes from that final
+    reading. ADR-0016 amended. Costs one extra Modbus session of a few requests per sweep, well inside
+    `activeDeadlineSeconds: 150` (the sweep itself takes about 25 s).
+
+    **Close when** fast and full with this change run in production and one hour's rows show full's KPI row with
+    its own raw KPI row (same `job_id` in `raw_kpi_register_values` and `house_power_kpi_values`) and energies that
+    move between hh:01 and hh:05.
+
+    Also seen, separate: `modbus_response_data.request_time`/`response_time` are one hour ahead of `date_created`
+    for every collector (stored local time read as UTC?). Ordering within a run is unaffected, so this fix does not
+    depend on it; not yet investigated.
+
 ## Done (resolved, superseded or moot)
 
 1. ~~**masterdata-server prod config DB-name mismatch**~~

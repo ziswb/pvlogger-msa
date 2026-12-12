@@ -66,3 +66,17 @@ capability (hypothetical use, valued anyway). Full's last working cadence
 - Prerequisites for full's hourly schedule: the chart bug (infrastructure
   backlog 2). The masterdata dongle type gates only the unit-100 registers,
   not the schedule.
+
+*Amended 2026-12-13 (backlog 68):* the invariant "one run, one coherent
+snapshot" did not hold for full's energies. The aggregator takes today's
+energies from the newest raw KPI row (ADR-0014), and only fast stored one: the
+sweep does not read the meter's energy counters. Full's KPI row (hh:02:28 in
+production) therefore carried the energies of fast's hh:01:03 reading under its
+own timestamp, about 85 s late, which shows as a dip and a spike in anything
+that derives power from the energy counters and their timestamps (the KPI
+export's receiver does). Fast's reading — dongle block, energy counters, raw
+KPI row, aggregation — moved to `pvlogger-shared-modbus/kpirun`, and full runs
+it at the end of its sweep under the sweep's jobId. The aggregator reads the
+dongle block as the run's newest response, so full's KPI row now comes from
+that final reading: live power, energies and timestamp from the same moment,
+as for fast. The sweep's own dongle block stays stored as sweep data.

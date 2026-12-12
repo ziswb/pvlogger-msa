@@ -46,9 +46,9 @@ func TestRunSweepSkipsAggregationWhenTheReadFails(t *testing.T) {
 }
 
 func TestRunSweepReturnsTheAggregationError(t *testing.T) {
-	// Today's normal case until masterdata has a DONGLE device type (backlog 35):
-	// the run must exit non-zero, not swallow it.
-	aggErr := errors.New("no dongle block in run")
+	// A failed KPI reading or aggregation must exit the run non-zero, not be
+	// swallowed.
+	aggErr := errors.New("kpi reading failed")
 	err := runSweep(
 		func() (*model.JobId, error) {
 			id := model.NewJobId("run-2")
