@@ -12,11 +12,13 @@ Legend: 🔴 likely defect · 🟡 inconsistency worth consolidating · ⚪ cosm
 
 ## Next up
 
-**Status 2026-12-07.** Production runs chart 5.1.2 (pinned in infrastructure 2026-11-30). `main` is at chart
-5.1.3, to be tagged: every image a patch for Renovate's merges #9–#13 (base images, npm, Go modules, JVM libraries
-with Kotlin 2.5, the pg_dump client postgres 18.7). Renovate runs since 2026-11-26, Saturdays since 2026-12-06.
+**Status 2026-12-13.** Production runs chart 5.1.3 (Helm revision 104, 2026-12-07). `main` is at chart 5.1.4,
+to be tagged: fast 0.13.12 and full 0.8.13 with item 68 (full's KPI row from its own energy reading). Renovate runs
+since 2026-11-26, Saturdays since 2026-12-06.
 
 In order:
+
+- Item 68: tag chart 5.1.4, deploy, then check one hour of rows (its close condition).
 
 - Item 50 waits for the owner's confirmation on the iPhone Home Screen app.
 - Item 45 stays open until the next drain + power-off of the primary's node.
