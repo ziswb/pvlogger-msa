@@ -22,7 +22,7 @@ In order:
 - Item 45 stays open until the next drain + power-off of the primary's node.
 - **From about 2027-01-25:** item 42, drop the unused `modbus_response_data` indexes.
 
-Everything else open here is low priority hygiene (items 54, 55, 67).
+Everything else open here is low priority hygiene (items 54, 55, 67, 69).
 
 **Status 2026-11-17.** Chart 4.2.1 deployed (Helm revision 94): items 60 and 62 closed, the pre-launch code review's
 findings in production. Next: the publication launch checklist.
@@ -230,6 +230,31 @@ next release; it changes nothing for them.
     Also seen, equally latent: fsdata's `fk_response_to_station_extended_data` `(collect_time, type)` to
     `fs_station_extended_data` has no leading index either. The jobs only upsert that table and never change its
     key.
+
+69. 🟡 **`modbus_response_data.request_time`/`response_time` store local wall-clock time as UTC** (added 2026-12-13,
+    seen while working on item 68)
+
+    Both columns are one hour ahead of `date_created` in winter and two hours in summer (measured on 2026-08-20
+    and 2026-10-26/12-12), for every collector. The Go collectors send `time.Time` with its offset
+    (`2026-12-12T07:02:28+01:00`). The shared Kotlin DTO `ModbusResponse` holds `requestTime`/`responseTime` as
+    `LocalDateTime`, which drops the offset, and `ModbusDao` stores them with `.toInstant(ZoneOffset.UTC)`, i.e.
+    the local wall clock read as UTC. `date_created` is right: the database sets it. The V7 correction
+    (`scripts/correct_timestamps_v7.sql`, a similar UTC+1 defect in the collectors) fixed the *date* columns and
+    did not touch these two.
+
+    Impact today is small. The only reader is `RegisterValueDao`'s "newest response of a run" ordering
+    (`response_time DESC, id DESC`), and a constant shift keeps the order within a run. Only a run spanning the
+    autumn switch (03:00 CEST → 02:00 CET) would sort wrongly. That needs two dongle responses in one run across
+    that instant, which only full has (item 68), and full runs at 02:02–02:03, so today it cannot happen. Anyone
+    querying these columns by hand, or a future reader, gets times off by 1–2 h.
+
+    **Fix:** `OffsetDateTime` (or `Instant`) in `ModbusResponse` and its subclasses, `.toInstant()` without the
+    forced UTC in `ModbusDao`; check the JSON test fixtures (`ReadRegisterValueControllerTest` sends offsets
+    already). Then decide on history (rows since 2022-12): if every row is shifted by the local offset of its own
+    moment, a correction is `AT TIME ZONE` arithmetic per row (ambiguous only inside the repeated DST hour), in
+    batches like V7's; or history stays as it is with a note on the cutover date. Measured only on 2026 rows so
+    far: check rows from before V7 (2026-04-07) first, they may carry a different shift. Item 42's
+    pending index drop on `request_time`/`response_time` is unaffected.
 
 ## Done (resolved, superseded or moot)
 
