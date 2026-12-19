@@ -42,8 +42,10 @@ Automatic steps are marked **[auto]**, the operator's **[you]**.
 1. **[auto] Renovate** (`renovate.json5`) runs Saturdays 00–06 Zurich
    time and opens at most one PR per group, for patch and minor: *JVM libraries*, *Go
    modules*, *Frontend (npm)*, *Base images* (every `FROM`, tag and digest),
-   *Chart images* (the third-party images in `values.yaml`). One PR per
-   ecosystem keeps `git bisect` and reverts cheap. Majors, the Go toolchain
+   *Chart images* (the third-party images in `values.yaml`), and *Lock file
+   maintenance* (the frontend's `package-lock.json` regenerated within the
+   allowed ranges, which moves the transitive npm dependencies the groups
+   leave alone). One PR per ecosystem keeps `git bisect` and reverts cheap. Majors, the Go toolchain
    beyond a patch and Gradle itself wait on the Dashboard (section 3).
    Security fixes (title ends in `[SECURITY]`) do not wait for Saturday.
 2. **[auto] Dependabot** (`.github/dependabot.yml`) opens one weekly PR for
@@ -76,7 +78,8 @@ The issue *Dependency Dashboard*, rewritten by Renovate on every run.
 group in the title, Renovate's release notes in the body.
 
 - **Renovate, patch/minor group:** wait for `ci-ok`. For a group that
-  changes runtime behaviour (JVM libraries, Go modules, Frontend) also the
+  changes runtime behaviour (JVM libraries, Go modules, Frontend, Lock file
+  maintenance) also the
   before/after capture (UPGRADING.md, *Procedure* step 6); base and chart
   images need CI only. Then *Squash and merge* (the only method allowed),
   title kept. A Chart images PR leaves `Chart.yaml`'s version alone: CI

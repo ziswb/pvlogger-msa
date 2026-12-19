@@ -31,6 +31,15 @@
   schedule: ['* 0-5 * * 6'],
   automerge: false,
   platformAutomerge: false,
+  // The frontend's package-lock.json, regenerated within the ranges already
+  // allowed: the groups only move direct dependencies, so a fixed transitive
+  // one (css-what under @angular/build, Dependabot alert 12) stayed on the
+  // old version. Its own PR, same Saturday window. The only lockfile here
+  // that Renovate maintains (gomod has no lock file maintenance).
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['* 0-5 * * 6'],
+  },
   // Go: keep go.sum tidy with the module change.
   postUpdateOptions: ['gomodTidy'],
   // Stable releases only.
