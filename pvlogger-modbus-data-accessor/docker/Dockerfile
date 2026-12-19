@@ -18,7 +18,7 @@ FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:0fcee846110f829abcfb63052f05c0a
 
 LABEL author="Bruno Ziswiler"
 LABEL description="PV Logger Data Accessor"
-LABEL version="3.16.3"
+LABEL version="3.16.4"
 
 # Dev only (ADR-0025): Tilt builds with DEV_ACCEPT_CLIENT_TIMESTAMPS=true, so
 # the history backfill can date raw KPI rows itself. Every other build (CI,
