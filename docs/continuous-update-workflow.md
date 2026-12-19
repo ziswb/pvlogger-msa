@@ -67,7 +67,7 @@ The issue *Dependency Dashboard*, rewritten by Renovate on every run.
 | Pending Approval | A major, the Go toolchain beyond a patch, or Gradle: no PR until approved. | Decide first (section 4, *Majors*), then tick the box: the PR follows on the next run. Unticked = stay on the old version. |
 | Awaiting Schedule | Seen between two Saturdays. | Nothing; it comes next Saturday. Tick to get the PR now. |
 | Open | A PR exists. "Open" means only *not merged yet*. | Section 4. |
-| Rate-Limited, Errored | Renovate's own limits, or a failed lookup. | Tick to retry; a lookup that keeps failing is a config issue. |
+| Rate-Limited, Errored | Renovate's own limits, or a failed lookup. | Tick to retry; a lookup that keeps failing is a config issue. If *all* groups are errored, look for a 429 under *Repository Problems*: one rate-limited host stops the whole run. Maven libraries are therefore looked up on Google's Maven Central mirror (`renovate.json5`). |
 | Detected Dependencies | Every pin it found; `→ [Updates: …]` also lists versions held back on purpose (the Postgres client's major, TypeScript beyond Angular's range: comments in `renovate.json5`). | Nothing. |
 
 ## 4. Pull requests: states and what to do

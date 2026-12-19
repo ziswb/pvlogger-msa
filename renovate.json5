@@ -37,6 +37,19 @@
   ignoreUnstable: true,
 
   packageRules: [
+    {
+      // Maven Central answers the Mend-hosted app's shared egress IPs with
+      // 429, and Renovate treats a 429 from Central as an external host
+      // error that leaves every branch errored, not just the JVM group.
+      // Look the libraries up on Google's Maven Central mirror instead (same
+      // metadata; the build itself still resolves from mavenCentral()). The
+      // Gradle plugins (depType plugin) keep the plugin portal they come from.
+      matchManagers: ['gradle'],
+      matchDatasources: ['maven'],
+      matchDepTypes: ['!plugin'],
+      registryUrls: ['https://maven-central-eu.storage-download.googleapis.com/maven2/'],
+    },
+
     // --- groups: patch and minor per ecosystem (docs/continuous-update-workflow.md) ---
     {
       matchManagers: ['gradle'],
