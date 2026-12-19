@@ -286,7 +286,7 @@ kpiExportServe:
 dbBackup:
   enabled: false
   # renovate: datasource=docker depName=postgres
-  image: "postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+  image: "postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
   schedule: "15 2 * * *"
   # Where pg_dump connects, e.g. a read-only standby. Empty: database.host.
   host: ""
@@ -371,7 +371,7 @@ imagePrepull:
 heartbeat:
   enabled: false
   # renovate: datasource=docker depName=docker.io/curlimages/curl
-  image: "docker.io/curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93"
+  image: "docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"
   schedule: "*/5 * * * *"
   maxAgeSeconds: 600
   resources:
