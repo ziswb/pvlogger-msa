@@ -1,6 +1,6 @@
 # Native on the build host: the fat JAR is platform-independent (multi-arch
 # releases, ADR-0027); only the runtime stage is per platform.
-FROM --platform=$BUILDPLATFORM gradle:9-jdk25-alpine@sha256:a66ab79d82855eafb795c3d696f05b9361e7bf2c676ac3fa143aca90ad364ab7 AS build
+FROM --platform=$BUILDPLATFORM gradle:9-jdk25-alpine@sha256:bf1f517ebda2ef27d44bb3aeb3d052524a2a11a5ffc3cba532c8b088f889580e AS build
 
 ENV GRADLE_USER_HOME="/workspace/gradle_home"
 COPY . /workspace
@@ -14,7 +14,7 @@ WORKDIR /workspace
 RUN --mount=type=cache,target=/workspace/gradle_home/caches,sharing=locked \
     gradle :pvlogger-masterdata-server:clean :pvlogger-masterdata-server:buildFatJar
 
-FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:df06175c274696ba2a0a61d82532a310dcde7b0d43c361467460f281e941cc86
+FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:0fcee846110f829abcfb63052f05c0ac3a1df6c7076debcb6b989f6521b0886e
 
 LABEL author="Bruno Ziswiler"
 LABEL description="Backend Image for PV Logger"
