@@ -6,4 +6,6 @@ object DataAccessorParameterNames {
     const val REGISTER_ADDRESS = "registerAddress"
     const val JOB_ID = "jobId"
     const val DATE = "date"
+    const val UNTIL = "until"
+    const val MINUTES = "minutes"
 }

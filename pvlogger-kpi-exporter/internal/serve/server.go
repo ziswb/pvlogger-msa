@@ -20,8 +20,9 @@ const (
 	HealthPath = "/healthz"
 )
 
-// FetchFunc returns the latest KPI row (kpi.FetchKpis in production).
-type FetchFunc func() (*kpi.Values, error)
+// FetchFunc returns the latest KPI row and its window's mean power
+// (kpi.FetchExport in production).
+type FetchFunc func() (*kpi.Export, error)
 
 // NewHandler serves the export endpoint and an unauthenticated health check.
 // The token is read from tokenFile on every request, so a rotated Secret takes
@@ -36,19 +37,19 @@ func NewHandler(tokenFile, filePrefix, keyPrefix string, fetch FetchFunc) http.H
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
-		kpis, err := fetch()
+		export, err := fetch()
 		if err != nil {
 			logging.Error("export: fetching the latest KPIs failed", "error", err)
 			http.Error(w, "upstream unavailable", http.StatusBadGateway)
 			return
 		}
-		content, err := file.Encode(kpi.MapToExportRecord(keyPrefix, kpis))
+		content, err := file.Encode(kpi.MapToExportRecord(keyPrefix, export))
 		if err != nil {
 			logging.Error("export: encoding failed", "error", err)
 			http.Error(w, "internal error", http.StatusInternalServerError)
 			return
 		}
-		name := kpi.FileName(filePrefix, kpis.CreatedAt) + ".json"
+		name := kpi.FileName(filePrefix, export.Latest.CreatedAt) + ".json"
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
 		_, _ = w.Write(content)

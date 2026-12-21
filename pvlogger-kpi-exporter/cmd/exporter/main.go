@@ -36,12 +36,12 @@ func main() {
 func export() {
 	cfg := config.Load()
 
-	kpis, err := kpi.FetchKpis(cfg)
+	export, err := kpi.FetchExport(cfg)
 	if err != nil {
 		logging.Fatal("failed to fetch KPIs", "error", err)
 	}
-	record := kpi.MapToExportRecord(cfg.KeyPrefix, kpis)
-	if err := file.WriteJSON(&record, cfg.ExportPath, kpi.FileName(cfg.FilePrefix, kpis.CreatedAt)); err != nil {
+	record := kpi.MapToExportRecord(cfg.KeyPrefix, export)
+	if err := file.WriteJSON(&record, cfg.ExportPath, kpi.FileName(cfg.FilePrefix, export.Latest.CreatedAt)); err != nil {
 		logging.Fatal("failed to write KPI export file", "error", err)
 	}
 	if err := file.Cleanup(cfg.ExportPath); err != nil {
@@ -51,7 +51,7 @@ func export() {
 
 func runServe() {
 	cfg := config.LoadServe()
-	handler := serve.NewHandler(cfg.TokenFile, cfg.FilePrefix, cfg.KeyPrefix, func() (*kpi.Values, error) { return kpi.FetchKpis(cfg) })
+	handler := serve.NewHandler(cfg.TokenFile, cfg.FilePrefix, cfg.KeyPrefix, func() (*kpi.Export, error) { return kpi.FetchExport(cfg) })
 	listen(cfg.HTTPPort, handler, nil)
 }
 

@@ -58,3 +58,14 @@ tests:
       - equal:
           path: data.KPI_KEY_PREFIX
           value: "site"
+
+  - it: passes the average window to the exporter
+    set:
+      kpiExporter.averageMinutes: 15
+    documentSelector:
+      path: metadata.name
+      value: exporter-config
+    asserts:
+      - equal:
+          path: data.KPI_AVERAGE_MINUTES
+          value: "15"

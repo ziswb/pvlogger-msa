@@ -1,7 +1,9 @@
 # pvlogger-kpi-exporter
 
 Exports the latest KPI row as the `<keyPrefix>_*` JSON file an external PV-comparison
-platform reads (the prefix is the receiver's, part of the export contract).
+platform reads (the prefix is the receiver's, part of the export contract). Next to each
+power of the latest reading (`_akt_w`) it sends the mean power of the minutes up to it
+(`_avg_w`, ADR-0021 amended 2026-12-21).
 One binary, three modes (`KPI_EXPORTER_MODE`, ADR-0021):
 
 | Mode | Runs | Does |
@@ -23,6 +25,8 @@ nothing syncs its files any more, and it is retired after about 2026-11-06 (back
 | `KPI_FILE_PREFIX` | export, serve | — (required) |
 | `KPI_KEY_PREFIX` | export, serve | — (required): the receiver's JSON key prefix, `<prefix>_prod_akt_w` … (ADR-0021) |
 | `REST_HOST` / `REST_PORT` / `REST_PATH` / `REST_PROTOCOL` | export, serve | `localhost` / `8083` / `/v1/read-latest-kpi` / `http` |
+| `REST_AVERAGE_PATH` | export, serve | `/v1/read-average-power` |
+| `KPI_AVERAGE_MINUTES` | export, serve | `5`: window of the `<keyPrefix>_*_avg_w` mean power, minutes up to `lastUpdateTime` (1–60) |
 | `HTTP_PORT` | serve, relay | `8080` |
 | `KPI_EXPORT_TOKEN_FILE` | serve | `/etc/pvlogger-export/token` (read per request) |
 | `UPSTREAM_URL` / `UPSTREAM_TOKEN` | relay | — (required) |

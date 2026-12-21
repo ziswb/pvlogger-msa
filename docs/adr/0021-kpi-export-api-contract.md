@@ -64,3 +64,16 @@ prefix: `KPI_KEY_PREFIX` (chart `kpiExporter.keyPrefix`, required with
 `kpiExportServe`, no default, so a deployment cannot silently send other keys).
 The wire format is otherwise unchanged and pinned by a golden test (key order,
 number format).
+
+*Amended 2026-12-21 (backlog 70):* the receiver asked for a mean power per pull.
+`currentData` gains `<keyPrefix>_prod_avg_w`, `_verk_avg_w`, `_kauf_avg_w` and
+`_verb_avg_w` after the four `_akt_w` keys, which keep their meaning. Each is
+the mean of the KPI rows' powers in the window that ends at `lastUpdateTime`,
+in whole watts: the exporter asks the data accessor
+(`GET /v1/read-average-power?until=<latest row's createdAt>&minutes=<n>`) for
+exactly that window, so averages and timestamp describe the same moment. The
+window is `KPI_AVERAGE_MINUTES` (chart `kpiExporter.averageMinutes`, 1–60,
+default 5, the receiver's pull interval). It is a mean of the readings (fast's
+per minute, full's hourly one included), not energy over time. If the average
+cannot be fetched, the endpoint answers 502 as for any upstream failure: no file
+with made-up values. The golden test pins the new keys.

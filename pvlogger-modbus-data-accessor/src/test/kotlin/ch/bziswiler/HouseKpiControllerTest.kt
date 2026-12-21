@@ -1,6 +1,8 @@
 package ch.bziswiler
 
+import ch.bziswiler.pvlogger.shared.rest.AveragePowerDto
 import ch.bziswiler.pvlogger.shared.rest.DataAccessorPaths.DATA_ACCESSOR_API_V1_PATH
+import ch.bziswiler.pvlogger.shared.rest.DataAccessorPaths.DATA_ACCESSOR_READ_AVERAGE_POWER_PATH
 import ch.bziswiler.pvlogger.shared.rest.DataAccessorPaths.DATA_ACCESSOR_READ_DATA_TODAY_VALUES_PATH
 import ch.bziswiler.pvlogger.shared.rest.DataAccessorPaths.DATA_ACCESSOR_READ_LATEST_KPI_PATH
 import ch.bziswiler.pvlogger.shared.rest.KpiValuesDto
@@ -108,5 +110,66 @@ class HouseKpiControllerTest : TestBase() {
         assertEquals(2.22, kpi.gridPower)
         assertEquals(3.46, kpi.gridToHousePower)
         assertEquals(1.23, kpi.solarToGridPower)
+    }
+
+    private val averagePath = "/$DATA_ACCESSOR_API_V1_PATH/$DATA_ACCESSOR_READ_AVERAGE_POWER_PATH"
+
+    @Test
+    fun `average power is the mean of the rows in the window, end inclusive`() = withApp {
+        startApplication()
+        cleanAllTables()
+        val until = Instant.parse("2026-06-15T10:05:03Z")
+        seedKpiRow(dateCreated = until.minusSeconds(300), solarPower = 100.0) // window start: excluded
+        seedKpiRow(dateCreated = until.minusSeconds(240), solarPower = 1.0, solarToGridPower = 0.5,
+            gridToHousePower = 0.0, ownConsumption = 0.4)
+        seedKpiRow(dateCreated = until.minusSeconds(120), solarPower = 2.0, solarToGridPower = 1.0,
+            gridToHousePower = 0.3, ownConsumption = 0.6)
+        seedKpiRow(dateCreated = until, solarPower = 3.0, solarToGridPower = 1.5,
+            gridToHousePower = 0.6, ownConsumption = 0.8)
+        seedKpiRow(dateCreated = until.plusSeconds(60), solarPower = 100.0) // after until: excluded
+        val response = client.get("$averagePath?until=${until.toEpochMilli()}&minutes=5")
+        assertEquals(OK, response.status)
+        val average = json.decodeFromString<AveragePowerDto>(response.bodyAsText())
+        assertEquals(3, average.samples)
+        assertEquals(until.minusSeconds(300).toEpochMilli(), average.from)
+        assertEquals(until.toEpochMilli(), average.until)
+        assertEquals(2.0, average.solarPower, 1e-9)
+        assertEquals(1.0, average.solarToGridPower, 1e-9)
+        assertEquals(0.3, average.gridToHousePower, 1e-9)
+        assertEquals(0.6, average.ownConsumption, 1e-9)
+    }
+
+    @Test
+    fun `average power defaults to five minutes`() = withApp {
+        startApplication()
+        cleanAllTables()
+        val until = Instant.parse("2026-06-15T10:05:03Z")
+        seedKpiRow(dateCreated = until.minusSeconds(360), solarPower = 100.0)
+        seedKpiRow(dateCreated = until, solarPower = 2.0)
+        val average = json.decodeFromString<AveragePowerDto>(
+            client.get("$averagePath?until=${until.toEpochMilli()}").bodyAsText()
+        )
+        assertEquals(1, average.samples)
+        assertEquals(2.0, average.solarPower, 1e-9)
+    }
+
+    @Test
+    fun `average power returns 404 when the window is empty`() = withApp {
+        startApplication()
+        cleanAllTables()
+        seedKpiRow(dateCreated = Instant.parse("2026-06-15T09:00:00Z"), solarPower = 1.0)
+        val response = client.get("$averagePath?until=${Instant.parse("2026-06-15T10:00:00Z").toEpochMilli()}")
+        assertEquals(NotFound, response.status)
+    }
+
+    @Test
+    fun `average power rejects a missing until and minutes out of range`() = withApp {
+        startApplication()
+        cleanAllTables()
+        assertEquals(BadRequest, client.get(averagePath).status)
+        assertEquals(BadRequest, client.get("$averagePath?until=abc").status)
+        assertEquals(BadRequest, client.get("$averagePath?until=1&minutes=0").status)
+        assertEquals(BadRequest, client.get("$averagePath?until=1&minutes=61").status)
+        assertEquals(BadRequest, client.get("$averagePath?until=1&minutes=x").status)
     }
 }

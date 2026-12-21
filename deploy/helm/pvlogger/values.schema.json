@@ -473,6 +473,11 @@
         "restPath": {
           "type": "string"
         },
+        "averageMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
         "filePrefix": {
           "type": "string"
         },

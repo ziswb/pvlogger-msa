@@ -81,7 +81,7 @@ dataAccessor:
   enabled: true
   image:
     repository: "pvlogger-modbus-data-accessor"
-    tag: "3.16.4"
+    tag: "3.17.0"
   replicas: 1
   port: 8083
   # CPU limit far above the request on purpose: its load is bursty. With a
@@ -258,8 +258,11 @@ kpiExporter:
   uid: 1000
   image:
     repository: "pvlogger-kpi-exporter"
-    tag: "3.6.3"
+    tag: "3.7.0"
   restPath: "/v1/read-latest-kpi"
+  # Window of the mean power the export sends as <keyPrefix>_*_avg_w, in
+  # minutes up to lastUpdateTime (1-60, ADR-0021).
+  averageMinutes: 5
   # Name prefix of the export file the receiver gets (ADR-0021).
   filePrefix: "pv_export"
   # Prefix of the JSON value keys (<keyPrefix>_prod_akt_w, ...): the receiver's,

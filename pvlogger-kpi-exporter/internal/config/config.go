@@ -1,7 +1,10 @@
 package config
 
 import (
+	"strconv"
+
 	env "pv-logger/config"
+	"pv-logger/logging"
 )
 
 // Modes of the one exporter binary (KPI_EXPORTER_MODE).
@@ -19,6 +22,9 @@ type Config struct {
 	RestPort     string
 	RestPath     string
 	RestProtocol string
+	// The mean power the export carries next to the latest reading (ADR-0021).
+	RestAveragePath string
+	AverageMinutes  int
 
 	// serve and relay
 	HTTPPort string
@@ -41,6 +47,24 @@ func dataAccessor(c *Config) {
 	c.RestPort = env.GetEnv("REST_PORT", "8083")
 	c.RestPath = env.GetEnv("REST_PATH", "/v1/read-latest-kpi")
 	c.RestProtocol = env.GetEnv("REST_PROTOCOL", "http")
+	c.RestAveragePath = env.GetEnv("REST_AVERAGE_PATH", "/v1/read-average-power")
+	c.AverageMinutes = averageMinutes()
+}
+
+// averageMinutes is KPI_AVERAGE_MINUTES, 1..60 as the data accessor accepts;
+// anything else stops the start, so a typo cannot ship another window.
+func averageMinutes() int {
+	raw := env.GetEnv("KPI_AVERAGE_MINUTES", "5")
+	minutes, ok := parseAverageMinutes(raw)
+	if !ok {
+		logging.Fatal("KPI_AVERAGE_MINUTES must be a whole number from 1 to 60", "value", raw)
+	}
+	return minutes
+}
+
+func parseAverageMinutes(raw string) (int, bool) {
+	minutes, err := strconv.Atoi(raw)
+	return minutes, err == nil && minutes >= 1 && minutes <= 60
 }
 
 // Load is the configuration of the export (CronJob) mode.

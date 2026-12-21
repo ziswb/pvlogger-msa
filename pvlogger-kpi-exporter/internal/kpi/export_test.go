@@ -25,7 +25,7 @@ func TestMapToExportRecord_PowerConversion(t *testing.T) {
 		DailyEnergyConsumed: 9.0,
 	}
 
-	record := MapToExportRecord("site", kpis)
+	record := MapToExportRecord("site", &Export{Latest: kpis, Average: &AveragePower{}})
 
 	if record.CurrentData.ProdAktW != 5500 {
 		t.Errorf("ProdAktW: expected 5500, got %f", record.CurrentData.ProdAktW)
@@ -47,7 +47,7 @@ func TestMapToExportRecord_ConsumptionIsMeasuredConsumption(t *testing.T) {
 		OwnConsumption:    2.5,
 	}
 
-	record := MapToExportRecord("site", kpis)
+	record := MapToExportRecord("site", &Export{Latest: kpis, Average: &AveragePower{}})
 
 	// Was export + import (= 0 W here); now the measured consumption.
 	expected := 2500.0
@@ -64,7 +64,7 @@ func TestMapToExportRecord_DailyEnergyConversion(t *testing.T) {
 		DailyEnergyConsumed: 8.3,
 	}
 
-	record := MapToExportRecord("site", kpis)
+	record := MapToExportRecord("site", &Export{Latest: kpis, Average: &AveragePower{}})
 
 	if record.CurrentDayData.ProdTagWh != 12500 {
 		t.Errorf("ProdTagWh: expected 12500, got %f", record.CurrentDayData.ProdTagWh)
@@ -83,7 +83,7 @@ func TestMapToExportRecord_DailyEnergyConversion(t *testing.T) {
 func TestMapToExportRecord_ZeroValues(t *testing.T) {
 	kpis := &Values{}
 
-	record := MapToExportRecord("site", kpis)
+	record := MapToExportRecord("site", &Export{Latest: kpis, Average: &AveragePower{}})
 
 	if record.CurrentData.ProdAktW != 0 {
 		t.Errorf("ProdAktW: expected 0, got %f", record.CurrentData.ProdAktW)
@@ -110,7 +110,7 @@ func TestMapToExportRecord_FractionalValues(t *testing.T) {
 		OwnConsumption:   0.321,
 	}
 
-	record := MapToExportRecord("site", kpis)
+	record := MapToExportRecord("site", &Export{Latest: kpis, Average: &AveragePower{}})
 
 	if math.Abs(record.CurrentData.ProdAktW-123.0) > 0.001 {
 		t.Errorf("ProdAktW: expected 123.0, got %f", record.CurrentData.ProdAktW)
@@ -132,7 +132,7 @@ func TestMapToExportRecord_HasTimestamp(t *testing.T) {
 		CreatedAt: 1709208000000,
 	}
 
-	record := MapToExportRecord("site", kpis)
+	record := MapToExportRecord("site", &Export{Latest: kpis, Average: &AveragePower{}})
 
 	if record.LastUpdateTime == "" {
 		t.Error("LastUpdateTime should not be empty")
@@ -141,12 +141,14 @@ func TestMapToExportRecord_HasTimestamp(t *testing.T) {
 
 // The receiver's contract (ADR-0021): key names, their order and the number
 // format. The expected text is what the exporter produced before the key prefix
-// became configuration (backlog 63), with the prefix swapped for "site".
+// became configuration (backlog 63), with the prefix swapped for "site", plus
+// the *_avg_w keys after the *_akt_w keys (amended 2026-12-21).
 func TestExportRecord_WireFormat(t *testing.T) {
 	v := &Values{CreatedAt: 1760994900123, SolarPower: 4.25, SolarToGridPower: 1.5, GridToHousePower: 0.125,
 		OwnConsumption: 2.75, DailyEnergyYield: 21.5, DailyEnergyExported: 9.25, DailyEnergyImported: 3.0625,
 		DailyEnergyConsumed: 15.3125}
-	got, err := file.Encode(MapToExportRecord("site", v))
+	avg := &AveragePower{Samples: 5, SolarPower: 4.1234, SolarToGridPower: 1.4996, GridToHousePower: 0.1, OwnConsumption: 2.6005}
+	got, err := file.Encode(MapToExportRecord("site", &Export{Latest: v, Average: avg}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +158,11 @@ func TestExportRecord_WireFormat(t *testing.T) {
     "site_prod_akt_w": 4250,
     "site_verk_akt_w": 1500,
     "site_kauf_akt_w": 125,
-    "site_verb_akt_w": 2750
+    "site_verb_akt_w": 2750,
+    "site_prod_avg_w": 4123,
+    "site_verk_avg_w": 1500,
+    "site_kauf_avg_w": 100,
+    "site_verb_avg_w": 2601
   },
   "currentDayData": {
     "site_prod_tag_wh": 21500,
@@ -168,5 +174,26 @@ func TestExportRecord_WireFormat(t *testing.T) {
 `
 	if string(got) != want {
 		t.Fatalf("wire format changed:\n got: %s\nwant: %s", got, want)
+	}
+}
+
+func TestMapToExportRecord_AveragesInWholeWatts(t *testing.T) {
+	export := &Export{
+		Latest:  &Values{SolarPower: 5.0, OwnConsumption: 1.0},
+		Average: &AveragePower{SolarPower: 0.12349, SolarToGridPower: 0.0005, GridToHousePower: 1.2, OwnConsumption: 0.40049},
+	}
+
+	cd := MapToExportRecord("site", export).CurrentData
+
+	// Latest and mean are independent: the akt values stay the latest reading.
+	if cd.ProdAktW != 5000 || cd.VerbAktW != 1000 {
+		t.Errorf("akt values changed: prod %f, verb %f", cd.ProdAktW, cd.VerbAktW)
+	}
+	for name, got := range map[string][2]float64{
+		"ProdAvgW": {cd.ProdAvgW, 123}, "VerkAvgW": {cd.VerkAvgW, 1}, "KaufAvgW": {cd.KaufAvgW, 1200}, "VerbAvgW": {cd.VerbAvgW, 400},
+	} {
+		if got[0] != got[1] {
+			t.Errorf("%s: expected %v, got %v", name, got[1], got[0])
+		}
 	}
 }
