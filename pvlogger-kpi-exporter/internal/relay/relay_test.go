@@ -26,7 +26,9 @@ func upstream(t *testing.T, token string, values *kpi.Values) *httptest.Server {
 	if err := os.WriteFile(tf, []byte(token), 0600); err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(serve.NewHandler(tf, "pv", "site", func() (*kpi.Values, error) { return values, nil }))
+	srv := httptest.NewServer(serve.NewHandler(tf, "pv", "site", func() (*kpi.Export, error) {
+		return &kpi.Export{Latest: values, Average: &kpi.AveragePower{}}, nil
+	}))
 	t.Cleanup(srv.Close)
 	return srv
 }

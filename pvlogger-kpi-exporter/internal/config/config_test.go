@@ -14,6 +14,8 @@ func TestLoad_Defaults(t *testing.T) {
 	_ = os.Unsetenv("REST_PORT")
 	_ = os.Unsetenv("REST_PATH")
 	_ = os.Unsetenv("REST_PROTOCOL")
+	_ = os.Unsetenv("REST_AVERAGE_PATH")
+	_ = os.Unsetenv("KPI_AVERAGE_MINUTES")
 
 	cfg := Load()
 
@@ -34,6 +36,12 @@ func TestLoad_Defaults(t *testing.T) {
 	}
 	if cfg.RestProtocol != "http" {
 		t.Errorf("expected default protocol 'http', got '%s'", cfg.RestProtocol)
+	}
+	if cfg.RestAveragePath != "/v1/read-average-power" {
+		t.Errorf("expected default average path, got '%s'", cfg.RestAveragePath)
+	}
+	if cfg.AverageMinutes != 5 {
+		t.Errorf("expected default average window 5, got %d", cfg.AverageMinutes)
 	}
 }
 
@@ -127,4 +135,22 @@ func TestLoadServe_RequiresTheKeyPrefix(t *testing.T) {
 		}
 	}()
 	LoadServe()
+}
+
+func TestLoadServe_AverageMinutes(t *testing.T) {
+	t.Setenv("KPI_FILE_PREFIX", "kpi")
+	t.Setenv("KPI_KEY_PREFIX", "site")
+	t.Setenv("KPI_AVERAGE_MINUTES", "15")
+
+	if got := LoadServe().AverageMinutes; got != 15 {
+		t.Errorf("expected 15, got %d", got)
+	}
+}
+
+func TestParseAverageMinutes(t *testing.T) {
+	for raw, want := range map[string]bool{"1": true, "5": true, "60": true, "0": false, "61": false, "-5": false, "5m": false, "": false} {
+		if _, ok := parseAverageMinutes(raw); ok != want {
+			t.Errorf("parseAverageMinutes(%q): ok = %v, want %v", raw, ok, want)
+		}
+	}
 }

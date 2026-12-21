@@ -256,6 +256,21 @@ next release; it changes nothing for them.
     far: check rows from before V7 (2026-04-07) first, they may carry a different shift. Item 42's
     pending index drop on `request_time`/`response_time` is unaffected.
 
+70. 🟡 **KPI export: mean power next to the latest reading** (added 2026-12-21, asked for by the KPI export's receiver)
+
+    The receiver derives power from Δ energy / Δ `lastUpdateTime` (item 68). The energy counters resolve 10 Wh, so
+    at his ~5-minute pull that gives steps of 120 W, a hardware limit. The `_akt_w` values are single readings, so
+    they jump with every cloud. He asked for a mean power per pull.
+
+    **Change:** the data accessor's `GET /v1/read-average-power?until=<epoch ms>&minutes=<1-60>` returns the mean
+    of the KPI rows' powers in `(until - minutes, until]`. The exporter asks for it with `until` = its latest row's
+    `createdAt`, so the window ends at `lastUpdateTime`, and adds `<keyPrefix>_{prod,verk,kauf,verb}_avg_w` (whole
+    watts) after the `_akt_w` keys. The window is `kpiExporter.averageMinutes` (default 5). The `_akt_w` keys are
+    unchanged. ADR-0021 amended. Data accessor 3.17.0, exporter 3.7.0, chart 5.2.0.
+
+    **Close when** chart 5.2.0 runs in production, a served export carries the four `_avg_w` keys with values
+    close to the dashboard's 5-minute picture, and the receiver confirms his side reads them.
+
 ## Done (resolved, superseded or moot)
 
 1. ~~**masterdata-server prod config DB-name mismatch**~~

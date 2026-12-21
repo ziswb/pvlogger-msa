@@ -18,7 +18,10 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-var sample = &kpi.Values{CreatedAt: 1760994900123, SolarPower: 4.2, OwnConsumption: 1.5}
+var sample = &kpi.Export{
+	Latest:  &kpi.Values{CreatedAt: 1760994900123, SolarPower: 4.2, OwnConsumption: 1.5},
+	Average: &kpi.AveragePower{Samples: 5, SolarPower: 4.1, OwnConsumption: 1.45},
+}
 
 func tokenFile(t *testing.T, content string) string {
 	t.Helper()
@@ -39,7 +42,7 @@ func get(h http.Handler, path, auth string) *httptest.ResponseRecorder {
 	return rec
 }
 
-func okFetch() (*kpi.Values, error) { return sample, nil }
+func okFetch() (*kpi.Export, error) { return sample, nil }
 
 func TestExport_ReturnsTodaysFileContentAndName(t *testing.T) {
 	h := NewHandler(tokenFile(t, "s3cret\n"), "pv", "site", okFetch)
@@ -98,7 +101,7 @@ func TestExport_ReadsTheTokenOnEveryRequest(t *testing.T) {
 }
 
 func TestExport_UpstreamFailureIs502(t *testing.T) {
-	h := NewHandler(tokenFile(t, "s3cret"), "pv", "site", func() (*kpi.Values, error) {
+	h := NewHandler(tokenFile(t, "s3cret"), "pv", "site", func() (*kpi.Export, error) {
 		return nil, errors.New("data accessor down")
 	})
 	if rec := get(h, ExportPath, "Bearer s3cret"); rec.Code != http.StatusBadGateway {

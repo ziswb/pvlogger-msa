@@ -11,14 +11,17 @@ import ch.bziswiler.pvlogger.dataaccessor.database.schema.HousePowerKpiTable.own
 import ch.bziswiler.pvlogger.dataaccessor.database.schema.HousePowerKpiTable.solarPower
 import ch.bziswiler.pvlogger.dataaccessor.database.schema.HousePowerKpiTable.solarToGridPower
 import ch.bziswiler.pvlogger.shared.configuration.TimeZones.LOCAL_ZONE
+import ch.bziswiler.pvlogger.shared.rest.AveragePowerDto
 import ch.bziswiler.pvlogger.shared.rest.KpiValuesDto
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder.ASC
 import org.jetbrains.exposed.v1.core.SortOrder.DESC
 import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.greaterEq
 import org.jetbrains.exposed.v1.core.less
+import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import ch.bziswiler.pvlogger.shared.database.dbTransaction
@@ -76,6 +79,34 @@ object HousePowerKpiDao {
             .limit(1)
             .firstOrNull()
             ?.let { toKpiValuesDto(it) }
+    }
+
+    /**
+     * Mean power over the KPI rows in `(until - minutes, until]`, null when there are none.
+     * Each row is one reading (fast's per minute, full's per hour), so this is the mean of
+     * the readings, not an energy-weighted mean. The KPI export asks with `until` = its
+     * latest row's timestamp, so the window ends at the export's `lastUpdateTime`.
+     */
+    suspend fun averagePower(until: Instant, minutes: Long) = dbTransaction {
+        val from = until.minusSeconds(minutes * 60)
+        logger.info { "getting average power in ($from, $until]" }
+        val rows = HousePowerKpiTable
+            .selectAll()
+            .where { dateCreated.greater(from).and(dateCreated.lessEq(until)) }
+            .toList()
+        if (rows.isEmpty()) {
+            null
+        } else {
+            AveragePowerDto(
+                from = from.toEpochMilli(),
+                until = until.toEpochMilli(),
+                samples = rows.size,
+                solarPower = rows.map { it[solarPower] }.average(),
+                solarToGridPower = rows.map { it[solarToGridPower] }.average(),
+                gridToHousePower = rows.map { it[gridToHousePower] }.average(),
+                ownConsumption = rows.map { it[ownConsumption] }.average(),
+            )
+        }
     }
 
     suspend fun kpisOf(date: LocalDate) = dbTransaction {

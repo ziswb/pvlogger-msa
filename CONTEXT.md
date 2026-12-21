@@ -153,7 +153,7 @@ flowchart LR
     MD --> MDDB[(pvmasterdata)]
     DA -->|read-latest-kpi| FE[frontend Ktor] -->|WebSocket /livedata| SPA[Angular SPA]
     DA -->|/v1/daydata via ingress| SPA
-    DA -->|read-latest-kpi| EXP[kpi-exporter serve] -->|Tailscale, token| REL[relay on receiver's server] --> ONE[JSON files\nexternal PV-comparison platform]
+    DA -->|read-latest-kpi, read-average-power| EXP[kpi-exporter serve] -->|Tailscale, token| REL[relay on receiver's server] --> ONE[JSON files\nexternal PV-comparison platform]
 ```
 
 \* full collector: hourly sweep at minute 2 of hours 1–23 (ADR-0016).
