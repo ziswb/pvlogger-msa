@@ -11,7 +11,7 @@ replace pv-logger => ../pv-logger
 replace pvlogger-shared-modbus => ../pvlogger-shared-modbus
 
 require (
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.0
 	github.com/jackc/tern/v2 v2.4.3
 	k8s.io/apimachinery v0.38.0
 	k8s.io/client-go v0.38.0
