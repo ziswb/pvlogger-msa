@@ -14,7 +14,7 @@ WORKDIR /workspace
 RUN --mount=type=cache,target=/workspace/gradle_home/caches,sharing=locked \
     gradle :pvlogger-modbus-data-accessor:clean :pvlogger-modbus-data-accessor:buildFatJar
 
-FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:0fcee846110f829abcfb63052f05c0ac3a1df6c7076debcb6b989f6521b0886e
+FROM eclipse-temurin:25-jre-ubi10-minimal@sha256:83294cb6709f96553833aec5bdf60057860d034e47c3ded4edf183bdd142508a
 
 LABEL author="Bruno Ziswiler"
 LABEL description="PV Logger Data Accessor"
